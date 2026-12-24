@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Geheimnis der Burg Colmberg</title>
+  <title>Weihnachtsrätsel</title>
   <style>
     :root {
       --bg: #141112;
@@ -36,9 +36,7 @@
     }
     h1, h2 { margin: 0 0 8px; color: var(--gold); font-weight: normal; }
     p { color: var(--muted); line-height: 1.5; }
-    .progress-wrap {
-      margin: 14px 0 20px;
-    }
+    .progress-wrap { margin: 14px 0 20px; }
     .progress-meta {
       display: flex;
       justify-content: space-between;
@@ -123,8 +121,8 @@
 <body>
   <div class="card">
     <div id="quizView">
-      <h1>Burg Colmberg</h1>
-      <p>Jede Frage schaltet die nächste frei. Sammle alle Lösungswörter bis zum geheimen Abend.</p>
+      <h1>Ein kleines Rätsel für dich</h1>
+      <p>Jede richtige Antwort schaltet die nächste Frage frei. Sammle alle Lösungswörter bis zum Ziel.</p>
 
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -148,7 +146,7 @@
 
     <div id="gateView" class="hidden">
       <h2>Geheimes Portal</h2>
-      <p>Alle 5 Lösungswörter sind geknackt. Bestätige das Passwort, um den Gutschein zu öffnen.</p>
+      <p>Alle 5 Lösungswörter sind geknackt. Bestätige das Passwort, um deine Überraschung zu öffnen.</p>
       <div class="row">
         <input id="pw" placeholder="Passwort eingeben" autocomplete="off" />
         <button id="unlockBtn" type="button">Öffnen</button>
@@ -274,6 +272,7 @@
     document.getElementById("unlockBtn").addEventListener("click", () => {
       const targetPass = steps.map((s) => s.answer).join("");
       if (norm(pwInput.value) === targetPass) {
+        document.title = "Romantic Dinner – Burg Colmberg";
         solvedCode.textContent = targetPass;
         gateView.classList.add("hidden");
         voucherView.classList.remove("hidden");
