@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geheimnis der Burg Colmberg</title>
+  <style>
+    :root {
+      --bg: #141112;
+      --card: #1f191b;
+      --gold: #d4af6a;
+      --text: #f5efe6;
+      --muted: #b9aca0;
+      --err: #e06c75;
+      --ok: #7ec699;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      font-family: Georgia, "Times New Roman", serif;
+      background: radial-gradient(circle at top, #2c2020, var(--bg) 65%);
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card);
+      border: 1px solid rgba(212, 175, 106, 0.35);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    }
+    h1, h2 { margin: 0 0 10px; color: var(--gold); font-weight: normal; }
+    p { color: var(--muted); line-height: 1.5; }
+    .q { margin: 18px 0; }
+    label { display: block; margin-bottom: 6px; font-size: 0.96rem; line-height: 1.45; }
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 106, 0.3);
+      background: #141011;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+    button, .cta-btn {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #161210;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .msg { margin-top: 12px; min-height: 1.4em; font-size: 0.95rem; }
+    .err { color: var(--err); }
+    .ok { color: var(--ok); }
+    .hidden { display: none; }
+    .voucher {
+      margin-top: 16px;
+      padding: 22px;
+      border-radius: 12px;
+      border: 1px dashed var(--gold);
+      background: rgba(212, 175, 106, 0.08);
+    }
+    .code-pill {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(212, 175, 106, 0.18);
+      color: var(--gold);
+      letter-spacing: 0.08em;
+      font-family: monospace;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="quizView">
+      <h1>Burg Colmberg</h1>
+      <p>Jede Frage hat ihr eigenes Lösungswort. Aus den ersten drei entsteht das Wort für den Abend – und zum Schluss die englische Übersetzung.</p>
+
+      <form id="quizForm">
+        <div class="q">
+          <label for="q1">1. Nimm einer „Romanze“ den Schwung, einer „Römerin“ die Endung – übrig bleibt ein Ort, an dem alle Wege enden. Wie heißt er (3 Buchstaben)?</label>
+          <input id="q1" required autocomplete="off" />
+        </div>
+
+        <div class="q">
+          <label for="q2">2. „Ohne ihn gibt’s keinen Schneemann, keinen Seemann und auch der Sandmann wäre ohne ihn nur Wüste und Strand.“</label>
+          <input id="q2" required autocomplete="off" />
+        </div>
+
+        <div class="q">
+          <label for="q3">3. Es hat vier Beine, rennt aber nie davon und ist im Esszimmer zu Hause. Was ist gesucht?</label>
+          <input id="q3" required autocomplete="off" />
+        </div>
+
+        <div class="q">
+          <label for="q4">4. Aus den ersten drei Lösungswörtern wird ein Wort für unseren Abend – wie lautet es (10 Buchstaben)?</label>
+          <input id="q4" required autocomplete="off" />
+        </div>
+
+        <div class="q">
+          <label for="q5">5. Jetzt machen wir es englisch: Wie heißt das Wort aus Frage 4 auf Englisch?</label>
+          <input id="q5" required autocomplete="off" />
+        </div>
+
+        <button type="submit">Lösungswörter prüfen</button>
+        <div id="quizMsg" class="msg"></div>
+      </form>
+    </div>
+
+    <div id="gateView" class="hidden">
+      <h2>Geheimes Portal</h2>
+      <p>Füge alle 5 Lösungswörter ohne Leerzeichen als Passwort zusammen, um den Gutschein zu öffnen.</p>
+      <div class="row">
+        <div>
+          <label for="pw">Passwort</label>
+          <input id="pw" placeholder="Passwort eingeben" autocomplete="off" />
+        </div>
+        <button id="unlockBtn" type="button">Öffnen</button>
+      </div>
+      <div id="pwMsg" class="msg"></div>
+    </div>
+
+    <div id="voucherView" class="hidden">
+      <h2>Romantic Dinner – Burg Colmberg</h2>
+      <div class="voucher">
+        <p style="color: var(--text); margin-top: 0;">
+          Passwort geknackt! Dein Abend auf Burg Colmberg wartet auf dich.
+        </p>
+        <p><strong>Ort:</strong> Burg Colmberg, Colmberg</p>
+        <p><strong>Leistung:</strong> Romantic Dinner (Gutschein)</p>
+        <div class="code-pill" id="solvedCode"></div>
+        <div style="margin-top: 18px;">
+          <a
+            class="cta-btn"
+            href="https://app.guestoo.de/public/event/5a09af3a-054b-47e6-8731-6ffc6391d5db?lang=de"
+            rel="noopener noreferrer"
+          >
+            Zur Event-Seite auf Guestoo
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GUESTSOO_URL = "https://app.guestoo.de/public/event/5a09af3a-054b-47e6-8731-6ffc6391d5db?lang=de";
+    const norm = (s) => s.trim().toUpperCase().replace(/\s+/g, "");
+    const answers = ["ROM", "MANN", "TISCH", "ROMANTISCH", "ROMANTIC"];
+    const targetPass = answers.join("");
+
+    const quizForm = document.getElementById("quizForm");
+    const quizMsg = document.getElementById("quizMsg");
+    const quizView = document.getElementById("quizView");
+    const gateView = document.getElementById("gateView");
+    const voucherView = document.getElementById("voucherView");
+    const pwInput = document.getElementById("pw");
+    const pwMsg = document.getElementById("pwMsg");
+    const solvedCode = document.getElementById("solvedCode");
+
+    quizForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const vals = [q1.value, q2.value, q3.value, q4.value, q5.value].map(norm);
+      const wrong = vals.map((v, i) => (v !== answers[i] ? i + 1 : null)).filter(Boolean);
+
+      if (wrong.length) {
+        quizMsg.className = "msg err";
+        quizMsg.textContent = `Noch nicht ganz – prüfe Frage ${wrong.join(", ")}.`;
+        return;
+      }
+
+      const combined = vals.join("");
+      quizMsg.className = "msg ok";
+      quizMsg.textContent = `Alles richtig! Das Passwort lautet: ${combined}`;
+      setTimeout(() => {
+        quizView.classList.add("hidden");
+        gateView.classList.remove("hidden");
+        pwInput.value = combined;
+      }, 900);
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      if (norm(pwInput.value) === targetPass) {
+        solvedCode.textContent = targetPass;
+        gateView.classList.add("hidden");
+        voucherView.classList.remove("hidden");
+        setTimeout(() => {
+          window.location.href = GUESTSOO_URL;
+        }, 2200);
+      } else {
+        pwMsg.className = "msg err";
+        pwMsg.textContent = "Das Passwort stimmt noch nicht.";
+      }
+    });
+  </script>
+</body>
+</html>
