@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Geheimnis der Burg Colmberg</title>
+  <title>Weihnachtsrätsel</title>
   <style>
     :root {
       --bg: #141112;
@@ -36,9 +36,7 @@
     }
     h1, h2 { margin: 0 0 8px; color: var(--gold); font-weight: normal; }
     p { color: var(--muted); line-height: 1.5; }
-    .progress-wrap {
-      margin: 14px 0 20px;
-    }
+    .progress-wrap { margin: 14px 0 20px; }
     .progress-meta {
       display: flex;
       justify-content: space-between;
@@ -85,7 +83,7 @@
       font-size: 1rem;
     }
     .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 14px; }
-    button, .cta-btn {
+    button {
       padding: 12px 18px;
       border: 0;
       border-radius: 10px;
@@ -93,38 +91,18 @@
       color: #161210;
       font-weight: bold;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
     }
     .msg { margin-top: 12px; min-height: 1.4em; font-size: 0.95rem; }
     .err { color: var(--err); }
     .ok { color: var(--ok); }
     .hidden { display: none; }
-    .voucher {
-      margin-top: 16px;
-      padding: 22px;
-      border-radius: 12px;
-      border: 1px dashed var(--gold);
-      background: rgba(212, 175, 106, 0.08);
-    }
-    .code-pill {
-      display: inline-block;
-      margin-top: 10px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      background: rgba(212, 175, 106, 0.18);
-      color: var(--gold);
-      letter-spacing: 0.08em;
-      font-family: monospace;
-      word-break: break-all;
-    }
   </style>
 </head>
 <body>
   <div class="card">
     <div id="quizView">
-      <h1>Burg Colmberg</h1>
-      <p>Jede Frage schaltet die nächste frei. Sammle alle Lösungswörter bis zum geheimen Abend.</p>
+      <h1>Ein kleines Rätsel für dich</h1>
+      <p>Jede richtige Antwort schaltet die nächste Frage frei. Sammle alle Lösungswörter bis zum Ziel.</p>
 
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -148,33 +126,12 @@
 
     <div id="gateView" class="hidden">
       <h2>Geheimes Portal</h2>
-      <p>Alle 5 Lösungswörter sind geknackt. Bestätige das Passwort, um den Gutschein zu öffnen.</p>
+      <p>Alle 5 Lösungswörter sind geknackt. Bestätige das Passwort, um deine Überraschung zu öffnen.</p>
       <div class="row">
         <input id="pw" placeholder="Passwort eingeben" autocomplete="off" />
         <button id="unlockBtn" type="button">Öffnen</button>
       </div>
       <div id="pwMsg" class="msg"></div>
-    </div>
-
-    <div id="voucherView" class="hidden">
-      <h2>Romantic Dinner – Burg Colmberg</h2>
-      <div class="voucher">
-        <p style="color: var(--text); margin-top: 0;">
-          Passwort geknackt! Dein Abend auf Burg Colmberg wartet auf dich.
-        </p>
-        <p><strong>Ort:</strong> Burg Colmberg, Colmberg</p>
-        <p><strong>Leistung:</strong> Romantic Dinner (Gutschein)</p>
-        <div class="code-pill" id="solvedCode"></div>
-        <div style="margin-top: 18px;">
-          <a
-            class="cta-btn"
-            href="https://app.guestoo.de/public/event/5a09af3a-054b-47e6-8731-6ffc6391d5db?lang=de"
-            rel="noopener noreferrer"
-          >
-            Zur Event-Seite auf Guestoo
-          </a>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -219,10 +176,8 @@
 
     const quizView = document.getElementById("quizView");
     const gateView = document.getElementById("gateView");
-    const voucherView = document.getElementById("voucherView");
     const pwInput = document.getElementById("pw");
     const pwMsg = document.getElementById("pwMsg");
-    const solvedCode = document.getElementById("solvedCode");
 
     function renderStep() {
       const item = steps[currentStep];
@@ -274,12 +229,9 @@
     document.getElementById("unlockBtn").addEventListener("click", () => {
       const targetPass = steps.map((s) => s.answer).join("");
       if (norm(pwInput.value) === targetPass) {
-        solvedCode.textContent = targetPass;
-        gateView.classList.add("hidden");
-        voucherView.classList.remove("hidden");
-        setTimeout(() => {
-          window.location.href = GUESTSOO_URL;
-        }, 2200);
+        pwMsg.className = "msg ok";
+        pwMsg.textContent = "Wird geöffnet...";
+        window.location.replace(GUESTSOO_URL);
       } else {
         pwMsg.className = "msg err";
         pwMsg.textContent = "Das Passwort stimmt noch nicht.";
