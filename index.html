@@ -34,20 +34,57 @@
       padding: 28px;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
     }
-    h1, h2 { margin: 0 0 10px; color: var(--gold); font-weight: normal; }
+    h1, h2 { margin: 0 0 8px; color: var(--gold); font-weight: normal; }
     p { color: var(--muted); line-height: 1.5; }
-    .q { margin: 18px 0; }
-    label { display: block; margin-bottom: 6px; font-size: 0.96rem; line-height: 1.45; }
+    .progress-wrap {
+      margin: 14px 0 20px;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(212, 175, 106, 0.16);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.35s ease;
+    }
+    .collected {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      min-height: 28px;
+    }
+    .chip {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-family: monospace;
+      background: rgba(212, 175, 106, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 106, 0.35);
+    }
+    label { display: block; margin-bottom: 8px; font-size: 1.02rem; line-height: 1.5; }
     input {
       width: 100%;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 10px;
       border: 1px solid rgba(212, 175, 106, 0.3);
       background: #141011;
       color: var(--text);
       font-size: 1rem;
     }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 14px; }
     button, .cta-btn {
       padding: 12px 18px;
       border: 0;
@@ -87,47 +124,33 @@
   <div class="card">
     <div id="quizView">
       <h1>Burg Colmberg</h1>
-      <p>Jede Frage hat ihr eigenes Lösungswort. Aus den ersten drei entsteht das Wort für den Abend – und zum Schluss die englische Übersetzung.</p>
+      <p>Jede Frage schaltet die nächste frei. Sammle alle Lösungswörter bis zum geheimen Abend.</p>
 
-      <form id="quizForm">
-        <div class="q">
-          <label for="q1">1. Nimm einer „Romanze“ den Schwung, einer „Römerin“ die Endung – übrig bleibt ein Ort, an dem alle Wege enden. Wie heißt er (3 Buchstaben)?</label>
-          <input id="q1" required autocomplete="off" />
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="stepLabel">Frage 1 von 5</span>
+          <span id="pctLabel">0 %</span>
         </div>
+        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      </div>
 
-        <div class="q">
-          <label for="q2">2. „Ohne ihn gibt’s keinen Schneemann, keinen Seemann und auch der Sandmann wäre ohne ihn nur Wüste und Strand.“</label>
-          <input id="q2" required autocomplete="off" />
+      <div class="collected" id="collectedChips"></div>
+
+      <form id="stepForm">
+        <label id="questionText" for="answerInput"></label>
+        <div class="row">
+          <input id="answerInput" required autocomplete="off" placeholder="Lösungswort eingeben..." />
+          <button type="submit">Weiter</button>
         </div>
-
-        <div class="q">
-          <label for="q3">3. Es hat vier Beine, rennt aber nie davon und ist im Esszimmer zu Hause. Was ist gesucht?</label>
-          <input id="q3" required autocomplete="off" />
-        </div>
-
-        <div class="q">
-          <label for="q4">4. Aus den ersten drei Lösungswörtern wird ein Wort für unseren Abend – wie lautet es (10 Buchstaben)?</label>
-          <input id="q4" required autocomplete="off" />
-        </div>
-
-        <div class="q">
-          <label for="q5">5. Jetzt machen wir es englisch: Wie heißt das Wort aus Frage 4 auf Englisch?</label>
-          <input id="q5" required autocomplete="off" />
-        </div>
-
-        <button type="submit">Lösungswörter prüfen</button>
         <div id="quizMsg" class="msg"></div>
       </form>
     </div>
 
     <div id="gateView" class="hidden">
       <h2>Geheimes Portal</h2>
-      <p>Füge alle 5 Lösungswörter ohne Leerzeichen als Passwort zusammen, um den Gutschein zu öffnen.</p>
+      <p>Alle 5 Lösungswörter sind geknackt. Bestätige das Passwort, um den Gutschein zu öffnen.</p>
       <div class="row">
-        <div>
-          <label for="pw">Passwort</label>
-          <input id="pw" placeholder="Passwort eingeben" autocomplete="off" />
-        </div>
+        <input id="pw" placeholder="Passwort eingeben" autocomplete="off" />
         <button id="unlockBtn" type="button">Öffnen</button>
       </div>
       <div id="pwMsg" class="msg"></div>
@@ -158,11 +181,42 @@
   <script>
     const GUESTSOO_URL = "https://app.guestoo.de/public/event/5a09af3a-054b-47e6-8731-6ffc6391d5db?lang=de";
     const norm = (s) => s.trim().toUpperCase().replace(/\s+/g, "");
-    const answers = ["ROM", "MANN", "TISCH", "ROMANTISCH", "ROMANTIC"];
-    const targetPass = answers.join("");
 
-    const quizForm = document.getElementById("quizForm");
+    const steps = [
+      {
+        q: "1. Nimm einer „Romanze“ den Schwung, einer „Römerin“ die Endung – übrig bleibt ein Ort, an dem alle Wege enden. Wie heißt er (3 Buchstaben)?",
+        answer: "ROM"
+      },
+      {
+        q: "2. „Ohne ihn gibt’s keinen Schneemann, keinen Seemann und auch der Sandmann wäre ohne ihn nur Wüste und Strand.“",
+        answer: "MANN"
+      },
+      {
+        q: "3. Es hat vier Beine, rennt aber nie davon und ist im Esszimmer zu Hause. Was ist gesucht?",
+        answer: "TISCH"
+      },
+      {
+        q: "4. Aus den ersten drei Lösungswörtern wird ein Wort für unseren Abend – wie lautet es (10 Buchstaben)?",
+        answer: "ROMANTISCH"
+      },
+      {
+        q: "5. Jetzt machen wir es englisch: Wie heißt das Wort aus Frage 4 auf Englisch?",
+        answer: "ROMANTIC"
+      }
+    ];
+
+    let currentStep = 0;
+    const collected = [];
+
+    const stepLabel = document.getElementById("stepLabel");
+    const pctLabel = document.getElementById("pctLabel");
+    const barFill = document.getElementById("barFill");
+    const collectedChips = document.getElementById("collectedChips");
+    const questionText = document.getElementById("questionText");
+    const answerInput = document.getElementById("answerInput");
     const quizMsg = document.getElementById("quizMsg");
+    const stepForm = document.getElementById("stepForm");
+
     const quizView = document.getElementById("quizView");
     const gateView = document.getElementById("gateView");
     const voucherView = document.getElementById("voucherView");
@@ -170,28 +224,55 @@
     const pwMsg = document.getElementById("pwMsg");
     const solvedCode = document.getElementById("solvedCode");
 
-    quizForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const vals = [q1.value, q2.value, q3.value, q4.value, q5.value].map(norm);
-      const wrong = vals.map((v, i) => (v !== answers[i] ? i + 1 : null)).filter(Boolean);
+    function renderStep() {
+      const item = steps[currentStep];
+      stepLabel.textContent = `Frage ${currentStep + 1} von ${steps.length}`;
+      const pct = Math.round((currentStep / steps.length) * 100);
+      pctLabel.textContent = `${pct} %`;
+      barFill.style.width = `${pct}%`;
+      questionText.textContent = item.q;
+      answerInput.value = "";
+      answerInput.focus();
 
-      if (wrong.length) {
+      collectedChips.innerHTML = collected
+        .map((word, idx) => `<span class="chip">${idx + 1}: ${word}</span>`)
+        .join("");
+    }
+
+    stepForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = norm(answerInput.value);
+      const expected = steps[currentStep].answer;
+
+      if (val !== expected) {
         quizMsg.className = "msg err";
-        quizMsg.textContent = `Noch nicht ganz – prüfe Frage ${wrong.join(", ")}.`;
+        quizMsg.textContent = "Noch nicht ganz – versuch es noch einmal.";
+        answerInput.select();
         return;
       }
 
-      const combined = vals.join("");
+      collected.push(expected);
       quizMsg.className = "msg ok";
-      quizMsg.textContent = `Alles richtig! Das Passwort lautet: ${combined}`;
+      quizMsg.textContent = `Richtig: ${expected}`;
+      currentStep++;
+
       setTimeout(() => {
-        quizView.classList.add("hidden");
-        gateView.classList.remove("hidden");
-        pwInput.value = combined;
-      }, 900);
+        quizMsg.textContent = "";
+        if (currentStep < steps.length) {
+          renderStep();
+        } else {
+          pctLabel.textContent = "100 %";
+          barFill.style.width = "100%";
+          const fullPass = collected.join("");
+          quizView.classList.add("hidden");
+          gateView.classList.remove("hidden");
+          pwInput.value = fullPass;
+        }
+      }, 650);
     });
 
     document.getElementById("unlockBtn").addEventListener("click", () => {
+      const targetPass = steps.map((s) => s.answer).join("");
       if (norm(pwInput.value) === targetPass) {
         solvedCode.textContent = targetPass;
         gateView.classList.add("hidden");
@@ -204,6 +285,8 @@
         pwMsg.textContent = "Das Passwort stimmt noch nicht.";
       }
     });
+
+    renderStep();
   </script>
 </body>
 </html>
