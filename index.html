@@ -83,4 +83,171 @@
       color: var(--text);
       font-size: 1rem;
     }
-    .row { display: grid; grid-template
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 14px; }
+    button {
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--gold);
+      color: #160d0e;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .msg { margin-top: 12px; min-height: 1.4em; font-size: 0.95rem; }
+    .err { color: var(--err); }
+    .ok { color: var(--ok); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div id="quizView">
+      <h1>Dein Stadion-Code</h1>
+      <p>Knacke alle 5 Hinweise nacheinander, um deinen Ausflug zu enthüllen.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="stepLabel">Frage 1 von 5</span>
+          <span id="pctLabel">0 %</span>
+        </div>
+        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+
+      <div class="collected" id="collectedChips"></div>
+
+      <form id="stepForm">
+        <label id="questionText" for="answerInput"></label>
+        <div class="row">
+          <input id="answerInput" required autocomplete="off" placeholder="Lösungswort eingeben..." />
+          <button type="submit">Weiter</button>
+        </div>
+        <div id="quizMsg" class="msg"></div>
+      </form>
+    </div>
+
+    <div id="gateView" class="hidden">
+      <h2>Code-Check</h2>
+      <p>Alle 5 Wörter sind geknackt. Bestätige den Gesamtcode, um deine Überraschung zu starten.</p>
+      <div class="row">
+        <input id="pw" placeholder="Code eingeben" autocomplete="off" />
+        <button id="unlockBtn" type="button">Öffnen</button>
+      </div>
+      <div id="pwMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_URL = "https://www.ticket-onlineshop.com/ols/fcn/de/clubmaenner/channel/shop/index";
+
+    const norm = (s) =>
+      s
+        .trim()
+        .toUpperCase()
+        .replace(/Ä/g, "AE")
+        .replace(/Ö/g, "OE")
+        .replace(/Ü/g, "UE")
+        .replace(/ß/g, "SS")
+        .replace(/\s+/g, "");
+
+    const steps = [
+      {
+        q: "1. In Franken braucht man keinen langen Namen: Wie nennt man den 1. FC Nürnberg kurz (4 Buchstaben)?",
+        answer: "CLUB"
+      },
+      {
+        q: "2. Eine der beiden Farben auf der Brust – wie Feuer und Trikot (3 Buchstaben)?",
+        answer: "ROT"
+      },
+      {
+        q: "3. Die zweite Farbe dazu – dunkel wie Flutlicht und Kurve (7 Buchstaben)?",
+        answer: "SCHWARZ"
+      },
+      {
+        q: "4. Kein normales Ligaspiel, sondern das Duell, auf das ganz Franken wartet (5 Buchstaben)?",
+        answer: "DERBY"
+      },
+      {
+        q: "5. Der Nachbar aus der Kleeblatt-Stadt, den wir am 30.01.27 ärgern wollen (ohne Umlaut)?",
+        answer: "FUERTH"
+      }
+    ];
+
+    let currentStep = 0;
+    const collected = [];
+
+    const stepLabel = document.getElementById("stepLabel");
+    const pctLabel = document.getElementById("pctLabel");
+    const barFill = document.getElementById("barFill");
+    const collectedChips = document.getElementById("collectedChips");
+    const questionText = document.getElementById("questionText");
+    const answerInput = document.getElementById("answerInput");
+    const quizMsg = document.getElementById("quizMsg");
+    const stepForm = document.getElementById("stepForm");
+
+    const quizView = document.getElementById("quizView");
+    const gateView = document.getElementById("gateView");
+    const pwInput = document.getElementById("pw");
+    const pwMsg = document.getElementById("pwMsg");
+
+    function renderStep() {
+      const item = steps[currentStep];
+      stepLabel.textContent = `Frage ${currentStep + 1} von ${steps.length}`;
+      const pct = Math.round((currentStep / steps.length) * 100);
+      pctLabel.textContent = `${pct} %`;
+      barFill.style.width = `${pct}%`;
+      questionText.textContent = item.q;
+      answerInput.value = "";
+      answerInput.focus();
+
+      collectedChips.innerHTML = collected
+        .map((word, idx) => `<span class="chip">${idx + 1}: ${word}</span>`)
+        .join("");
+    }
+
+    stepForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = norm(answerInput.value);
+      const expected = steps[currentStep].answer;
+
+      if (val !== expected) {
+        quizMsg.className = "msg err";
+        quizMsg.textContent = "Noch nicht ganz – versuch es noch einmal.";
+        answerInput.select();
+        return;
+      }
+
+      collected.push(expected);
+      quizMsg.className = "msg ok";
+      quizMsg.textContent = `Stark: ${expected}`;
+      currentStep++;
+
+      setTimeout(() => {
+        quizMsg.textContent = "";
+        if (currentStep < steps.length) {
+          renderStep();
+        } else {
+          pctLabel.textContent = "100 %";
+          barFill.style.width = "100%";
+          quizView.classList.add("hidden");
+          gateView.classList.remove("hidden");
+          pwInput.value = collected.join("");
+        }
+      }, 650);
+    });
+
+    document.getElementById("unlockBtn").addEventListener("click", () => {
+      const targetPass = steps.map((s) => s.answer).join("");
+      if (norm(pwInput.value) === targetPass) {
+        pwMsg.className = "msg ok";
+        pwMsg.textContent = "Wird geöffnet...";
+        window.location.replace(TARGET_URL);
+      } else {
+        pwMsg.className = "msg err";
+        pwMsg.textContent = "Der Code stimmt noch nicht.";
+      }
+    });
+
+    renderStep();
+  </script>
+</body>
+</html>
