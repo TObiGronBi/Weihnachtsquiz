@@ -102,8 +102,8 @@
 <body>
   <div class="card">
     <div id="quizView">
-      <h1>Dein Stadion-Code</h1>
-      <p>Knacke alle 5 Hinweise nacheinander, um deinen Ausflug zu enthüllen.</p>
+      <h1>Dein geheimer Code</h1>
+      <p>Knacke alle 5 Hinweise nacheinander, um dein Ziel zu öffnen.</p>
 
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -163,12 +163,12 @@
         answer: "SCHWARZ"
       },
       {
-        q: "4. Kein normales Ligaspiel, sondern das Duell, auf das ganz Franken wartet (5 Buchstaben)?",
+        q: "4. Ein Wort für ein besonderes Aufeinandertreffen, bei dem alle mitfiebern (5 Buchstaben)?",
         answer: "DERBY"
       },
       {
-        q: "5. Der Nachbar aus der Kleeblatt-Stadt, den wir am 30.01.27 ärgern wollen (ohne Umlaut)?",
-        answer: "FUERTH"
+        q: "5. Der Nachbar aus der Kleeblatt-Stadt mit Ü (5 Buchstaben)?",
+        answer: "FÜRTH"
       }
     ];
 
@@ -207,7 +207,7 @@
     stepForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const val = norm(answerInput.value);
-      const expected = steps[currentStep].answer;
+      const expected = norm(steps[currentStep].answer);
 
       if (val !== expected) {
         quizMsg.className = "msg err";
@@ -216,9 +216,9 @@
         return;
       }
 
-      collected.push(expected);
+      collected.push(steps[currentStep].answer);
       quizMsg.className = "msg ok";
-      quizMsg.textContent = `Stark: ${expected}`;
+      quizMsg.textContent = `Stark: ${steps[currentStep].answer}`;
       currentStep++;
 
       setTimeout(() => {
@@ -236,7 +236,7 @@
     });
 
     document.getElementById("unlockBtn").addEventListener("click", () => {
-      const targetPass = steps.map((s) => s.answer).join("");
+      const targetPass = norm(steps.map((s) => s.answer).join(""));
       if (norm(pwInput.value) === targetPass) {
         pwMsg.className = "msg ok";
         pwMsg.textContent = "Wird geöffnet...";
