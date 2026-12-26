@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Weihnachtsrätsel</title>
+  <title>Geheimauftrag für dich</title>
   <style>
     :root {
-      --bg: #141112;
-      --card: #1f191b;
-      --gold: #d4af6a;
-      --text: #f5efe6;
-      --muted: #b9aca0;
-      --err: #e06c75;
-      --ok: #7ec699;
+      --bg: #140b0c;
+      --card: #1e1012;
+      --accent: #c8102e;
+      --gold: #e5c17b;
+      --text: #f7f3f0;
+      --muted: #c2b4b4;
+      --err: #ff6b6b;
+      --ok: #7ed99b;
     }
     * { box-sizing: border-box; }
     body {
@@ -21,22 +22,22 @@
       display: grid;
       place-items: center;
       padding: 24px;
-      font-family: Georgia, "Times New Roman", serif;
-      background: radial-gradient(circle at top, #2c2020, var(--bg) 65%);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      background: radial-gradient(circle at top, #3b0d14, var(--bg) 68%);
       color: var(--text);
     }
     .card {
       width: 100%;
       max-width: 600px;
       background: var(--card);
-      border: 1px solid rgba(212, 175, 106, 0.35);
+      border: 1px solid rgba(229, 193, 123, 0.35);
       border-radius: 16px;
       padding: 28px;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
     }
-    h1, h2 { margin: 0 0 8px; color: var(--gold); font-weight: normal; }
+    h1, h2 { margin: 0 0 8px; color: var(--gold); letter-spacing: 0.02em; }
     p { color: var(--muted); line-height: 1.5; }
-    .progress-wrap { margin: 14px 0 20px; }
+    .progress-wrap { margin: 16px 0 18px; }
     .progress-meta {
       display: flex;
       justify-content: space-between;
@@ -45,15 +46,15 @@
       margin-bottom: 6px;
     }
     .bar {
-      height: 6px;
+      height: 7px;
       border-radius: 999px;
-      background: rgba(212, 175, 106, 0.16);
+      background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
     }
     .bar-fill {
       height: 100%;
       width: 0%;
-      background: var(--gold);
+      background: linear-gradient(90deg, var(--accent), var(--gold));
       transition: width 0.35s ease;
     }
     .collected {
@@ -68,177 +69,18 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-family: monospace;
-      background: rgba(212, 175, 106, 0.16);
+      background: rgba(200, 16, 46, 0.25);
       color: var(--gold);
-      border: 1px solid rgba(212, 175, 106, 0.35);
+      border: 1px solid rgba(229, 193, 123, 0.35);
     }
-    label { display: block; margin-bottom: 8px; font-size: 1.02rem; line-height: 1.5; }
+    label { display: block; margin-bottom: 8px; font-size: 1.04rem; line-height: 1.5; }
     input {
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(212, 175, 106, 0.3);
-      background: #141011;
+      border: 1px solid rgba(229, 193, 123, 0.35);
+      background: #11090a;
       color: var(--text);
       font-size: 1rem;
     }
-    .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 14px; }
-    button {
-      padding: 12px 18px;
-      border: 0;
-      border-radius: 10px;
-      background: var(--gold);
-      color: #161210;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .msg { margin-top: 12px; min-height: 1.4em; font-size: 0.95rem; }
-    .err { color: var(--err); }
-    .ok { color: var(--ok); }
-    .hidden { display: none; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <div id="quizView">
-      <h1>Ein kleines Rätsel für dich</h1>
-      <p>Jede richtige Antwort schaltet die nächste Frage frei. Sammle alle Lösungswörter bis zum Ziel.</p>
-
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <span id="stepLabel">Frage 1 von 5</span>
-          <span id="pctLabel">0 %</span>
-        </div>
-        <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-      </div>
-
-      <div class="collected" id="collectedChips"></div>
-
-      <form id="stepForm">
-        <label id="questionText" for="answerInput"></label>
-        <div class="row">
-          <input id="answerInput" required autocomplete="off" placeholder="Lösungswort eingeben..." />
-          <button type="submit">Weiter</button>
-        </div>
-        <div id="quizMsg" class="msg"></div>
-      </form>
-    </div>
-
-    <div id="gateView" class="hidden">
-      <h2>Geheimes Portal</h2>
-      <p>Alle 5 Lösungswörter sind geknackt. Bestätige das Passwort, um deine Überraschung zu öffnen.</p>
-      <div class="row">
-        <input id="pw" placeholder="Passwort eingeben" autocomplete="off" />
-        <button id="unlockBtn" type="button">Öffnen</button>
-      </div>
-      <div id="pwMsg" class="msg"></div>
-    </div>
-  </div>
-
-  <script>
-    const GUESTSOO_URL = "https://app.guestoo.de/public/event/5a09af3a-054b-47e6-8731-6ffc6391d5db?lang=de";
-    const norm = (s) => s.trim().toUpperCase().replace(/\s+/g, "");
-
-    const steps = [
-      {
-        q: "1. Nimm einer „Romanze“ den Schwung, einer „Römerin“ die Endung – übrig bleibt ein Ort, an dem alle Wege enden. Wie heißt er (3 Buchstaben)?",
-        answer: "ROM"
-      },
-      {
-        q: "2. „Ohne ihn gibt’s keinen Schneemann, keinen Seemann und auch der Sandmann wäre ohne ihn nur Wüste und Strand.“",
-        answer: "MANN"
-      },
-      {
-        q: "3. Es hat vier Beine, rennt aber nie davon und ist im Esszimmer zu Hause. Was ist gesucht?",
-        answer: "TISCH"
-      },
-      {
-        q: "4. Aus den ersten drei Lösungswörtern wird ein Wort für unseren Abend – wie lautet es (10 Buchstaben)?",
-        answer: "ROMANTISCH"
-      },
-      {
-        q: "5. Jetzt machen wir es englisch: Wie heißt das Wort aus Frage 4 auf Englisch?",
-        answer: "ROMANTIC"
-      }
-    ];
-
-    let currentStep = 0;
-    const collected = [];
-
-    const stepLabel = document.getElementById("stepLabel");
-    const pctLabel = document.getElementById("pctLabel");
-    const barFill = document.getElementById("barFill");
-    const collectedChips = document.getElementById("collectedChips");
-    const questionText = document.getElementById("questionText");
-    const answerInput = document.getElementById("answerInput");
-    const quizMsg = document.getElementById("quizMsg");
-    const stepForm = document.getElementById("stepForm");
-
-    const quizView = document.getElementById("quizView");
-    const gateView = document.getElementById("gateView");
-    const pwInput = document.getElementById("pw");
-    const pwMsg = document.getElementById("pwMsg");
-
-    function renderStep() {
-      const item = steps[currentStep];
-      stepLabel.textContent = `Frage ${currentStep + 1} von ${steps.length}`;
-      const pct = Math.round((currentStep / steps.length) * 100);
-      pctLabel.textContent = `${pct} %`;
-      barFill.style.width = `${pct}%`;
-      questionText.textContent = item.q;
-      answerInput.value = "";
-      answerInput.focus();
-
-      collectedChips.innerHTML = collected
-        .map((word, idx) => `<span class="chip">${idx + 1}: ${word}</span>`)
-        .join("");
-    }
-
-    stepForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = norm(answerInput.value);
-      const expected = steps[currentStep].answer;
-
-      if (val !== expected) {
-        quizMsg.className = "msg err";
-        quizMsg.textContent = "Noch nicht ganz – versuch es noch einmal.";
-        answerInput.select();
-        return;
-      }
-
-      collected.push(expected);
-      quizMsg.className = "msg ok";
-      quizMsg.textContent = `Richtig: ${expected}`;
-      currentStep++;
-
-      setTimeout(() => {
-        quizMsg.textContent = "";
-        if (currentStep < steps.length) {
-          renderStep();
-        } else {
-          pctLabel.textContent = "100 %";
-          barFill.style.width = "100%";
-          const fullPass = collected.join("");
-          quizView.classList.add("hidden");
-          gateView.classList.remove("hidden");
-          pwInput.value = fullPass;
-        }
-      }, 650);
-    });
-
-    document.getElementById("unlockBtn").addEventListener("click", () => {
-      const targetPass = steps.map((s) => s.answer).join("");
-      if (norm(pwInput.value) === targetPass) {
-        pwMsg.className = "msg ok";
-        pwMsg.textContent = "Wird geöffnet...";
-        window.location.replace(GUESTSOO_URL);
-      } else {
-        pwMsg.className = "msg err";
-        pwMsg.textContent = "Das Passwort stimmt noch nicht.";
-      }
-    });
-
-    renderStep();
-  </script>
-</body>
-</html>
+    .row { display: grid; grid-template
