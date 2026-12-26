@@ -6,12 +6,13 @@
   <title>Geheimauftrag für dich</title>
   <style>
     :root {
-      --bg: #140b0c;
-      --card: #1e1012;
-      --accent: #c8102e;
-      --gold: #e5c17b;
-      --text: #f7f3f0;
-      --muted: #c2b4b4;
+      --bg: #0e0c0d;
+      --card: #171214;
+      --crimson: #8f1422;
+      --crimson-bright: #b51d2e;
+      --gold: #d8b572;
+      --text: #f4f0ec;
+      --muted: #b8aba9;
       --err: #ff6b6b;
       --ok: #7ed99b;
     }
@@ -23,19 +24,30 @@
       place-items: center;
       padding: 24px;
       font-family: "Trebuchet MS", Arial, sans-serif;
-      background: radial-gradient(circle at top, #3b0d14, var(--bg) 68%);
+      background:
+        linear-gradient(180deg, rgba(143, 20, 34, 0.24) 0 8px, transparent 8px 16px, rgba(14, 12, 13, 0.95) 16px 22px, transparent 22px),
+        radial-gradient(circle at 50% 0%, rgba(143, 20, 34, 0.34), var(--bg) 62%);
       color: var(--text);
     }
     .card {
+      position: relative;
       width: 100%;
       max-width: 600px;
       background: var(--card);
-      border: 1px solid rgba(229, 193, 123, 0.35);
+      border: 1px solid rgba(216, 181, 114, 0.28);
       border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+      padding: 30px 28px 28px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.58);
+      overflow: hidden;
     }
-    h1, h2 { margin: 0 0 8px; color: var(--gold); letter-spacing: 0.02em; }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: linear-gradient(90deg, #0e0c0d 0 38%, var(--crimson-bright) 38% 62%, #0e0c0d 62% 100%);
+    }
+    h1, h2 { margin: 0 0 8px; color: var(--gold); letter-spacing: 0.03em; font-weight: 700; }
     p { color: var(--muted); line-height: 1.5; }
     .progress-wrap { margin: 16px 0 18px; }
     .progress-meta {
@@ -48,13 +60,13 @@
     .bar {
       height: 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.1);
       overflow: hidden;
     }
     .bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--accent), var(--gold));
+      background: linear-gradient(90deg, var(--crimson), var(--crimson-bright), var(--gold));
       transition: width 0.35s ease;
     }
     .collected {
@@ -69,27 +81,32 @@
       border-radius: 999px;
       font-size: 0.8rem;
       font-family: monospace;
-      background: rgba(200, 16, 46, 0.25);
+      background: rgba(143, 20, 34, 0.24);
       color: var(--gold);
-      border: 1px solid rgba(229, 193, 123, 0.35);
+      border: 1px solid rgba(216, 181, 114, 0.3);
     }
     label { display: block; margin-bottom: 8px; font-size: 1.04rem; line-height: 1.5; }
     input {
       width: 100%;
       padding: 12px 14px;
       border-radius: 10px;
-      border: 1px solid rgba(229, 193, 123, 0.35);
-      background: #11090a;
+      border: 1px solid rgba(216, 181, 114, 0.28);
+      background: #100c0d;
       color: var(--text);
       font-size: 1rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 2px rgba(216, 181, 114, 0.15);
     }
     .row { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; margin-top: 14px; }
     button {
       padding: 12px 18px;
       border: 0;
       border-radius: 10px;
-      background: var(--gold);
-      color: #160d0e;
+      background: linear-gradient(180deg, #e5c687, var(--gold));
+      color: #160e10;
       font-weight: bold;
       cursor: pointer;
     }
@@ -242,12 +259,4 @@
         pwMsg.textContent = "Wird geöffnet...";
         window.location.replace(TARGET_URL);
       } else {
-        pwMsg.className = "msg err";
-        pwMsg.textContent = "Der Code stimmt noch nicht.";
-      }
-    });
-
-    renderStep();
-  </script>
-</body>
-</html>
+        pwMsg.className =
