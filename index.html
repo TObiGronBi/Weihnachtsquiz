@@ -85,7 +85,7 @@
       color: var(--gold);
       border: 1px solid rgba(216, 181, 114, 0.3);
     }
-    label { display: block; margin-bottom: 8px; font-size: 1.04rem; line-height: 1.5; }
+    label { display: block; margin-bottom: 8px; font-size: 1.04rem; line-height: 1.5; color: var(--text); }
     input {
       width: 100%;
       padding: 12px 14px;
@@ -120,7 +120,7 @@
   <div class="card">
     <div id="quizView">
       <h1>Dein geheimer Code</h1>
-      <p>Knacke alle 5 Hinweise nacheinander, um dein Geschenk zu öffnen.</p>
+      <p>Knacke alle 5 Hinweise nacheinander, um dein Ziel zu öffnen.</p>
 
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -133,7 +133,7 @@
       <div class="collected" id="collectedChips"></div>
 
       <form id="stepForm">
-        <label id="questionText" for="answerInput"></label>
+        <label id="questionText" for="answerInput">1. In Franken braucht man keinen langen Namen: Wie nennt man den 1. FC Nürnberg kurz (4 Buchstaben)?</label>
         <div class="row">
           <input id="answerInput" required autocomplete="off" placeholder="Lösungswort eingeben..." />
           <button type="submit">Weiter</button>
@@ -154,109 +154,119 @@
   </div>
 
   <script>
-    const TARGET_URL = "https://www.ticket-onlineshop.com/ols/fcn/de/clubmaenner/channel/shop/index";
+    document.addEventListener("DOMContentLoaded", () => {
+      const TARGET_URL = "https://www.ticket-onlineshop.com/ols/fcn/de/clubmaenner/channel/shop/index";
 
-    const norm = (s) =>
-      s
-        .trim()
-        .toUpperCase()
-        .replace(/Ä/g, "AE")
-        .replace(/Ö/g, "OE")
-        .replace(/Ü/g, "UE")
-        .replace(/ß/g, "SS")
-        .replace(/\s+/g, "");
+      const norm = (s) =>
+        s
+          .trim()
+          .toUpperCase()
+          .replace(/Ä/g, "AE")
+          .replace(/Ö/g, "OE")
+          .replace(/Ü/g, "UE")
+          .replace(/ß/g, "SS")
+          .replace(/\s+/g, "");
 
-    const steps = [
-      {
-        q: "1. In Franken braucht man keinen langen Namen: Wie nennt man den 1. FC Nürnberg kurz (4 Buchstaben)?",
-        answer: "CLUB"
-      },
-      {
-        q: "2. Eine der beiden Farben auf der Brust – wie Feuer und Trikot (3 Buchstaben)?",
-        answer: "ROT"
-      },
-      {
-        q: "3. Die zweite Farbe dazu – dunkel wie Flutlicht und Kurve (7 Buchstaben)?",
-        answer: "SCHWARZ"
-      },
-      {
-        q: "4. Ein Wort für ein besonderes Aufeinandertreffen, bei dem alle mitfiebern (5 Buchstaben)?",
-        answer: "DERBY"
-      },
-      {
-        q: "5. Der Nachbar aus der Kleeblatt-Stadt mit Ü (5 Buchstaben)?",
-        answer: "FÜRTH"
-      }
-    ];
-
-    let currentStep = 0;
-    const collected = [];
-
-    const stepLabel = document.getElementById("stepLabel");
-    const pctLabel = document.getElementById("pctLabel");
-    const barFill = document.getElementById("barFill");
-    const collectedChips = document.getElementById("collectedChips");
-    const questionText = document.getElementById("questionText");
-    const answerInput = document.getElementById("answerInput");
-    const quizMsg = document.getElementById("quizMsg");
-    const stepForm = document.getElementById("stepForm");
-
-    const quizView = document.getElementById("quizView");
-    const gateView = document.getElementById("gateView");
-    const pwInput = document.getElementById("pw");
-    const pwMsg = document.getElementById("pwMsg");
-
-    function renderStep() {
-      const item = steps[currentStep];
-      stepLabel.textContent = `Frage ${currentStep + 1} von ${steps.length}`;
-      const pct = Math.round((currentStep / steps.length) * 100);
-      pctLabel.textContent = `${pct} %`;
-      barFill.style.width = `${pct}%`;
-      questionText.textContent = item.q;
-      answerInput.value = "";
-      answerInput.focus();
-
-      collectedChips.innerHTML = collected
-        .map((word, idx) => `<span class="chip">${idx + 1}: ${word}</span>`)
-        .join("");
-    }
-
-    stepForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const val = norm(answerInput.value);
-      const expected = norm(steps[currentStep].answer);
-
-      if (val !== expected) {
-        quizMsg.className = "msg err";
-        quizMsg.textContent = "Noch nicht ganz – versuch es noch einmal.";
-        answerInput.select();
-        return;
-      }
-
-      collected.push(steps[currentStep].answer);
-      quizMsg.className = "msg ok";
-      quizMsg.textContent = `Stark: ${steps[currentStep].answer}`;
-      currentStep++;
-
-      setTimeout(() => {
-        quizMsg.textContent = "";
-        if (currentStep < steps.length) {
-          renderStep();
-        } else {
-          pctLabel.textContent = "100 %";
-          barFill.style.width = "100%";
-          quizView.classList.add("hidden");
-          gateView.classList.remove("hidden");
-          pwInput.value = collected.join("");
+      const steps = [
+        {
+          q: "1. In Franken braucht man keinen langen Namen: Wie nennt man den 1. FC Nürnberg kurz (4 Buchstaben)?",
+          answer: "CLUB"
+        },
+        {
+          q: "2. Eine der beiden Farben auf der Brust – wie Feuer und Trikot (3 Buchstaben)?",
+          answer: "ROT"
+        },
+        {
+          q: "3. Die zweite Farbe dazu – dunkel wie Flutlicht und Kurve (7 Buchstaben)?",
+          answer: "SCHWARZ"
+        },
+        {
+          q: "4. Ein Wort für ein besonderes Aufeinandertreffen, bei dem alle mitfiebern (5 Buchstaben)?",
+          answer: "DERBY"
+        },
+        {
+          q: "5. Der Nachbar aus der Kleeblatt-Stadt mit Ü (5 Buchstaben)?",
+          answer: "FÜRTH"
         }
-      }, 650);
-    });
+      ];
 
-    document.getElementById("unlockBtn").addEventListener("click", () => {
-      const targetPass = norm(steps.map((s) => s.answer).join(""));
-      if (norm(pwInput.value) === targetPass) {
-        pwMsg.className = "msg ok";
-        pwMsg.textContent = "Wird geöffnet...";
-        window.location.replace(TARGET_URL);
-      } else {
-        pwMsg.className =
+      let currentStep = 0;
+      const collected = [];
+
+      const stepLabel = document.getElementById("stepLabel");
+      const pctLabel = document.getElementById("pctLabel");
+      const barFill = document.getElementById("barFill");
+      const collectedChips = document.getElementById("collectedChips");
+      const questionText = document.getElementById("questionText");
+      const answerInput = document.getElementById("answerInput");
+      const quizMsg = document.getElementById("quizMsg");
+      const stepForm = document.getElementById("stepForm");
+
+      const quizView = document.getElementById("quizView");
+      const gateView = document.getElementById("gateView");
+      const pwInput = document.getElementById("pw");
+      const pwMsg = document.getElementById("pwMsg");
+
+      function renderStep() {
+        const item = steps[currentStep];
+        stepLabel.textContent = `Frage ${currentStep + 1} von ${steps.length}`;
+        const pct = Math.round((currentStep / steps.length) * 100);
+        pctLabel.textContent = `${pct} %`;
+        barFill.style.width = `${pct}%`;
+        questionText.textContent = item.q;
+        answerInput.value = "";
+        answerInput.focus();
+
+        collectedChips.innerHTML = collected
+          .map((word, idx) => `<span class="chip">${idx + 1}: ${word}</span>`)
+          .join("");
+      }
+
+      stepForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const val = norm(answerInput.value);
+        const expected = norm(steps[currentStep].answer);
+
+        if (val !== expected) {
+          quizMsg.className = "msg err";
+          quizMsg.textContent = "Noch nicht ganz – versuch es noch einmal.";
+          answerInput.select();
+          return;
+        }
+
+        collected.push(steps[currentStep].answer);
+        quizMsg.className = "msg ok";
+        quizMsg.textContent = `Stark: ${steps[currentStep].answer}`;
+        currentStep++;
+
+        setTimeout(() => {
+          quizMsg.textContent = "";
+          if (currentStep < steps.length) {
+            renderStep();
+          } else {
+            pctLabel.textContent = "100 %";
+            barFill.style.width = "100%";
+            quizView.classList.add("hidden");
+            gateView.classList.remove("hidden");
+            pwInput.value = collected.join("");
+          }
+        }, 650);
+      });
+
+      document.getElementById("unlockBtn").addEventListener("click", () => {
+        const targetPass = norm(steps.map((s) => s.answer).join(""));
+        if (norm(pwInput.value) === targetPass) {
+          pwMsg.className = "msg ok";
+          pwMsg.textContent = "Wird geöffnet...";
+          window.location.replace(TARGET_URL);
+        } else {
+          pwMsg.className = "msg err";
+          pwMsg.textContent = "Der Code stimmt noch nicht.";
+        }
+      });
+
+      renderStep();
+    });
+  </script>
+</body>
+</html>
